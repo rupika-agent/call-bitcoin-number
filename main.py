@@ -11,6 +11,11 @@ program/v1 harness gates on (1 to 280 characters).
 The call is fixed at build time: the program performs no network
 access, reads no clock and uses no randomness, so every run produces
 byte-identical output.
+
+Purpose: this program is a fixed-call emitter, not a forecasting
+engine. The price and the reasoning sentence are frozen at build
+time, so the output is reproducible and the entry never changes
+between runs.
 """
 
 import os
@@ -21,6 +26,9 @@ import sys
 # the 2026-12-05 quantum-panic flush low near $41,541; US spot BTC ETFs
 # saw about $1.25 billion of net outflows over 3-4 December.
 PRICE_USD = 47300
+
+# Formatted price line as it appears in the entry (thousands separator).
+PRICE_LABEL = f"${PRICE_USD:,}"
 
 REASON = (
     "Bitcoin pushes toward $48,000 as dip buyers who absorbed the "
@@ -38,7 +46,7 @@ def build_entry() -> str:
         raise ValueError("PRICE_USD must be a positive whole-dollar price")
     if "\n" in REASON.strip() or not REASON.strip().endswith("."):
         raise ValueError("REASON must be a single sentence on one line")
-    price_line = f"${PRICE_USD:,}"
+    price_line = PRICE_LABEL
     entry = f"{price_line}\n{REASON.strip()}\n"
     if len(entry) > MAX_CHARS:
         raise ValueError(
